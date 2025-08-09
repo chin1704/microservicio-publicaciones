@@ -1,0 +1,50 @@
+server:
+  port: 9090
+
+spring:
+  application:
+    name: msvc-auth
+  
+  datasource:
+    url: jdbc:postgresql://localhost:5432/bd_publicaciones
+    username: postgres
+    password: admin
+    driver-class-name: org.postgresql.Driver
+  
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    database: postgresql
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    properties:
+      hibernate:
+        format_sql: true
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+  instance:
+    prefer-ip-address: true
+    hostname: localhost
+
+security:
+  jwt:
+    secret-key: myVerySecretKeyThatShouldBeAtLeast256BitsLongForHS256Algorithm
+    expiration-time: 86400000  # 24 horas
+    refresh-expiration-time: 604800000  # 7 días
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: always
+
+logging:
+  level:
+    com.microservice.auth: DEBUG
+    org.springframework.security: DEBUG
