@@ -1,0 +1,114 @@
+<div class="container-xl py-6">
+    <div class="px-4 py-6">
+        <!-- Header de bienvenida -->
+        <div class="mb-8">
+            <h1 class="h3 fw-bold text-dark">
+                ¡Bienvenido, {{ currentUser?.nombres }}!
+            </h1>
+            <p class="mt-2 text-muted">
+                Este es tu panel de control del sistema de publicaciones académicas.
+            </p>
+            <div class="mt-2 d-flex flex-wrap gap-2">
+                <span *ngFor="let role of currentUser?.roles"
+                    class="badge bg-indigo text-dark">
+                    {{ getRoleLabel(role) }}
+                </span>
+            </div>
+        </div>
+
+        <!-- Loading -->
+        <div *ngIf="loading" class="text-center py-8">
+            <div class="d-inline-flex align-items-center">
+                <i class="fas fa-spinner fa-spin me-2"></i>
+                Cargando estadísticas...
+            </div>
+        </div>
+
+        <!-- Error -->
+        <div *ngIf="error" class="alert alert-danger rounded-3 mb-6">
+            <div class="d-flex">
+                <i class="fas fa-exclamation-circle text-danger me-3 mt-1"></i>
+                <div>
+                    <h5 class="text-sm fw-medium text-danger">Error al cargar el dashboard</h5>
+                    <div class="mt-2 text-sm text-danger">{{ error }}</div>
+                </div>
+            </div>
+        </div>
+
+        <div *ngIf="!loading && !error">
+            <!-- Tarjetas de estadísticas -->
+            <div class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-4 mb-8">
+                <div *ngFor="let stat of estadisticas"
+                    [ngClass]="stat.color + ' card overflow-hidden shadow-sm rounded-3'">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center">
+                            <div class="flex-shrink-0">
+                                <i [class]="stat.icono + ' h6 w-6 text-muted'"></i>
+                            </div>
+                            <div class="ms-3 w-100">
+                                <dl>
+                                    <dt class="text-sm text-muted">
+                                        {{ stat.titulo }}
+                                    </dt>
+                                    <dd class="h5 text-dark">
+                                        {{ stat.valor }}
+                                    </dd>
+                                </dl>
+                            </div>
+                        </div>
+                        <p class="mt-2 text-xs text-muted">
+                            {{ stat.descripcion }}
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Acciones rápidas -->
+            <div class="mb-8">
+                <h3 class="h5 fw-medium text-dark mb-4">Acciones Rápidas</h3>
+                <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+                    <!-- Crear nueva publicación -->
+                    <div *ngIf="canCreatePublications()"
+                        class="card border-0 bg-white shadow-sm rounded-3 d-flex align-items-center px-4 py-5 h-100">
+                        <div class="flex-shrink-0">
+                            <i class="fas fa-plus h6 w-6 text-indigo"></i>
+                        </div>
+                        <div class="ms-3 w-100">
+                            <a routerLink="/publicaciones" class="stretched-link text-decoration-none">
+                                <p class="h6 text-dark">Nueva Publicación</p>
+                                <p class="text-muted">Crear artículo o libro</p>
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Ver mis publicaciones -->
+                    <div class="card border-0 bg-white shadow-sm rounded-3 d-flex align-items-center px-4 py-5 h-100">
+                        <div class="flex-shrink-0">
+                            <i class="fas fa-file-alt h6 w-6 text-success"></i>
+                        </div>
+                        <div class="ms-3 w-100">
+                            <a routerLink="/publicaciones" class="stretched-link text-decoration-none">
+                                <p class="h6 text-dark">Mis Publicaciones</p>
+                                <p class="text-muted">Gestionar publicaciones</p>
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Gestionar autores (solo admin/editor) -->
+                    <div *ngIf="canAccessAutores()"
+                        class="card border-0 bg-white shadow-sm rounded-3 d-flex align-items-center px-4 py-5 h-100">
+                        <div class="flex-shrink-0">
+                            <i class="fas fa-users h6 w-6 text-purple"></i>
+                        </div>
+                        <div class="ms-3 w-100">
+                            <a routerLink="/autores" class="stretched-link text-decoration-none">
+                                <p class="h6 text-dark">Gestionar Autores</p>
+                                <p class="text-muted">Administrar usuarios</p>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,128 @@
+<h2 class="h5 font-semibold text-dark mb-4">
+    {{ modalTitle }}
+</h2>
+
+<div class="modal-body max-height-25 overflow-auto">
+    <form [formGroup]="autorForm" class="mb-4">
+        <!-- Nombres y Apellidos -->
+        <div class="row g-4">
+            <div class="col-md-6">
+                <label for="nombres" class="form-label">
+                    Nombres *
+                </label>
+                <input id="nombres" type="text" formControlName="nombres"
+                    class="form-control"
+                    [class.is-invalid]="f['nombres'].invalid && f['nombres'].touched">
+                <div *ngIf="f['nombres'].invalid && f['nombres'].touched" class="invalid-feedback">
+                    <div *ngIf="f['nombres'].errors?.['required']">Los nombres son requeridos</div>
+                    <div *ngIf="f['nombres'].errors?.['minlength']">Mínimo 2 caracteres</div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <label for="apellidos" class="form-label">
+                    Apellidos *
+                </label>
+                <input id="apellidos" type="text" formControlName="apellidos"
+                    class="form-control"
+                    [class.is-invalid]="f['apellidos'].invalid && f['apellidos'].touched">
+                <div *ngIf="f['apellidos'].invalid && f['apellidos'].touched" class="invalid-feedback">
+                    <div *ngIf="f['apellidos'].errors?.['required']">Los apellidos son requeridos</div>
+                    <div *ngIf="f['apellidos'].errors?.['minlength']">Mínimo 2 caracteres</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Email y Password (solo para crear) -->
+        <div *ngIf="!isEdit">
+            <div class="mb-4">
+                <label for="email" class="form-label">
+                    Email *
+                </label>
+                <input id="email" type="email" formControlName="email"
+                    class="form-control"
+                    [class.is-invalid]="f['email'].invalid && f['email'].touched">
+                <div *ngIf="f['email'].invalid && f['email'].touched" class="invalid-feedback">
+                    <div *ngIf="f['email'].errors?.['required']">El email es requerido</div>
+                    <div *ngIf="f['email'].errors?.['email']">Email inválido</div>
+                </div>
+            </div>
+
+            <div class="row g-4 mb-4">
+                <div class="col-md-6">
+                    <label for="password" class="form-label">
+                        Contraseña *
+                    </label>
+                    <input id="password" type="password" formControlName="password"
+                        class="form-control"
+                        [class.is-invalid]="f['password'].invalid && f['password'].touched">
+                    <div *ngIf="f['password'].invalid && f['password'].touched" class="invalid-feedback">
+                        <div *ngIf="f['password'].errors?.['required']">La contraseña es requerida</div>
+                        <div *ngIf="f['password'].errors?.['minlength']">Mínimo 6 caracteres</div>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <label for="confirmPassword" class="form-label">
+                        Confirmar Contraseña *
+                    </label>
+                    <input id="confirmPassword" type="password" formControlName="confirmPassword"
+                        class="form-control"
+                        [class.is-invalid]="f['confirmPassword'].invalid && f['confirmPassword'].touched">
+                    <div *ngIf="f['confirmPassword'].invalid && f['confirmPassword'].touched" class="invalid-feedback">
+                        <div *ngIf="f['confirmPassword'].errors?.['required']">Confirme la contraseña</div>
+                        <div *ngIf="f['confirmPassword'].errors?.['mismatch']">Las contraseñas no coinciden</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Afiliación -->
+        <div class="mb-4">
+            <label for="afiliacion" class="form-label">
+                Afiliación
+            </label>
+            <input id="afiliacion" type="text" formControlName="afiliacion" class="form-control">
+        </div>
+
+        <!-- ORCID -->
+        <div class="mb-4">
+            <label for="orcid" class="form-label">
+                ORCID
+            </label>
+            <input id="orcid" type="text" formControlName="orcid" placeholder="0000-0000-0000-0000"
+                class="form-control">
+        </div>
+
+        <!-- URL de Foto -->
+        <div class="mb-4">
+            <label for="fotoUrl" class="form-label">
+                URL de Foto
+            </label>
+            <input id="fotoUrl" type="url" formControlName="fotoUrl" class="form-control">
+        </div>
+
+        <!-- Biografía -->
+        <div class="mb-4">
+            <label for="biografia" class="form-label">
+                Biografía
+            </label>
+            <textarea id="biografia" rows="4" formControlName="biografia" class="form-control"></textarea>
+        </div>
+
+        <!-- Error Message -->
+        <div *ngIf="error" class="alert alert-danger">
+            {{ error }}
+        </div>
+    </form>
+</div>
+
+<div class="modal-footer">
+    <button type="button" class="btn btn-secondary" (click)="onCancel()" [disabled]="loading">
+        Cancelar
+    </button>
+
+    <button type="button" class="btn btn-primary" (click)="onSubmit()" [disabled]="loading || autorForm.invalid">
+        {{ submitButtonText }}
+    </button>
+</div>

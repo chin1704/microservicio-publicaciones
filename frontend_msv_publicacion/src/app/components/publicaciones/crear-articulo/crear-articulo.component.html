@@ -1,0 +1,267 @@
+<div class="container-xl py-6">
+    <div class="px-4 py-6">
+        <div class="mb-8">
+            <nav aria-label="Breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item">
+                        <button (click)="volver()" class="text-muted">
+                            <i class="fas fa-arrow-left me-2"></i>
+                            Publicaciones
+                        </button>
+                    </li>
+                    <li class="breadcrumb-item active" aria-current="page">
+                        <span class="text-muted">Nuevo Artículo</span>
+                    </li>
+                </ol>
+            </nav>
+            <h1 class="mt-4 display-5 text-dark">Crear Nuevo Artículo</h1>
+            <p class="mt-2 text-muted">Complete la información del artículo científico.</p>
+        </div>
+
+        <!-- Formulario -->
+        <form [formGroup]="articuloForm" (ngSubmit)="onSubmit()" class="space-y-4">
+            <!-- Información General -->
+            <div class="card shadow-sm">
+                <div class="card-header">
+                    <h3 class="h5 text-dark">Información General</h3>
+                </div>
+                <div class="card-body">
+                    <!-- Título -->
+                    <div class="mb-3">
+                        <label for="titulo" class="form-label">Título del Artículo *</label>
+                        <input type="text" id="titulo" formControlName="titulo"
+                            class="form-control" placeholder="Ingrese el título del artículo">
+                        <div *ngIf="articuloForm.get('titulo')?.invalid && articuloForm.get('titulo')?.touched"
+                            class="text-danger mt-2">
+                            El título es requerido.
+                        </div>
+                    </div>
+
+                    <!-- Resumen -->
+                    <div class="mb-3">
+                        <label for="resumen" class="form-label">Resumen *</label>
+                        <textarea id="resumen" formControlName="resumen" rows="6"
+                            class="form-control" placeholder="Escriba el resumen del artículo..."></textarea>
+                        <div *ngIf="articuloForm.get('resumen')?.invalid && articuloForm.get('resumen')?.touched"
+                            class="text-danger mt-2">
+                            El resumen es requerido.
+                        </div>
+                    </div>
+
+                    <!-- Revista Objetivo y Sección -->
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <label for="revistaObjetivo" class="form-label">Revista Objetivo *</label>
+                            <input type="text" id="revistaObjetivo" formControlName="revistaObjetivo"
+                                class="form-control" placeholder="Nombre de la revista objetivo">
+                            <div *ngIf="articuloForm.get('revistaObjetivo')?.invalid && articuloForm.get('revistaObjetivo')?.touched"
+                                class="text-danger mt-2">
+                                La revista objetivo es requerida.
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="seccion" class="form-label">Sección *</label>
+                            <select id="seccion" formControlName="seccion" class="form-control">
+                                <option value="">Seleccione una sección</option>
+                                <option value="Investigación Original">Investigación Original</option>
+                                <option value="Revisión">Revisión</option>
+                                <option value="Comunicación Corta">Comunicación Corta</option>
+                                <option value="Caso de Estudio">Caso de Estudio</option>
+                                <option value="Editorial">Editorial</option>
+                            </select>
+                            <div *ngIf="articuloForm.get('seccion')?.invalid && articuloForm.get('seccion')?.touched"
+                                class="text-danger mt-2">
+                                La sección es requerida.
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Palabras Clave -->
+                    <div class="mb-3">
+                        <label class="form-label">Palabras Clave</label>
+                        <div class="mb-2">
+                            <div class="d-flex flex-wrap gap-2">
+                                <span *ngFor="let palabra of palabrasClave; let i = index"
+                                    class="badge bg-indigo text-white">
+                                    {{ palabra }}
+                                    <button type="button" (click)="eliminarPalabra(i)"
+                                        class="btn-close btn-sm ms-1" aria-label="Eliminar palabra clave"></button>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="d-flex">
+                            <input type="text" #palabraInput (keyup.enter)="agregarPalabraDesdeInput(palabraInput)"
+                                class="form-control flex-1" placeholder="Escriba una palabra clave y presione Enter">
+                            <button type="button" (click)="agregarPalabraDesdeInput(palabraInput)"
+                                class="btn btn-indigo ms-2">Agregar</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Referencias Bibliográficas -->
+            <div class="card shadow-sm mt-4">
+                <div class="card-header">
+                    <h3 class="h5 text-dark">Referencias Bibliográficas</h3>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <div class="mb-2">
+                            <div *ngFor="let referencia of referenciasBibliograficas; let i = index" class="mb-2">
+                                <div class="d-flex align-items-start">
+                                    <span class="me-2 text-muted">{{ i + 1 }}.</span>
+                                    <div class="flex-1">{{ referencia }}</div>
+                                    <button type="button" (click)="eliminarReferencia(i)"
+                                        class="btn btn-sm btn-outline-danger ms-2">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                                <hr *ngIf="i < referenciasBibliograficas.length - 1">
+                            </div>
+                        </div>
+                        <div class="mb-2">
+                            <textarea #referenciaInput rows="3" class="form-control" 
+                                placeholder="Ej: Smith, J. (2023). Introduction to Modern Computing. Tech Publishers."></textarea>
+                        </div>
+                        <button type="button" (click)="agregarReferenciaDesdeInput(referenciaInput)"
+                            class="btn btn-indigo">Agregar Referencia</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Figuras y Tablas -->
+            <div class="card shadow-sm mt-4">
+                <div class="card-header">
+                    <h3 class="h5 text-dark">Figuras y Tablas</h3>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label class="form-label">Número de Figuras/Tablas: {{ figuras }}</label>
+                        <div class="d-flex gap-2 mb-3">
+                            <button type="button" (click)="agregarFigura()" class="btn btn-outline-primary">
+                                <i class="fas fa-plus me-1"></i>Agregar Figura/Tabla
+                            </button>
+                        </div>
+                        
+                        <div *ngFor="let figura of figurasArray; let i = index" class="border rounded p-3 mb-3">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <h6 class="mb-0">Figura/Tabla {{ i + 1 }}</h6>
+                                <button type="button" (click)="eliminarFigura(i)" class="btn btn-sm btn-outline-danger">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                            
+                            <div class="row g-3">
+                                <div class="col-md-4">
+                                    <label class="form-label">Tipo *</label>
+                                    <select [(ngModel)]="figura.tipo" [ngModelOptions]="{standalone: true}" class="form-control">
+                                        <option value="">Seleccionar</option>
+                                        <option value="figura">Figura</option>
+                                        <option value="tabla">Tabla</option>
+                                        <option value="diagrama">Diagrama</option>
+                                        <option value="grafico">Gráfico</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-8">
+                                    <label class="form-label">Título *</label>
+                                    <input type="text" [(ngModel)]="figura.titulo" [ngModelOptions]="{standalone: true}" 
+                                        class="form-control" placeholder="Título de la figura/tabla">
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label">Descripción</label>
+                                    <textarea [(ngModel)]="figura.descripcion" [ngModelOptions]="{standalone: true}" 
+                                        rows="2" class="form-control" placeholder="Descripción de la figura/tabla"></textarea>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Co-autores -->
+            <div class="card shadow-sm mt-4">
+                <div class="card-header">
+                    <h3 class="h5 text-dark">Co-autores</h3>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <div class="mb-2">
+                            <div *ngFor="let coautor of coAutoresIds; let i = index" class="d-flex align-items-center mb-2">
+                                <span class="flex-1">{{ coautor }}</span>
+                                <button type="button" (click)="eliminarCoautor(i)"
+                                    class="btn btn-sm btn-outline-danger ms-2">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="d-flex">
+                            <input type="text" #coautorInput class="form-control flex-1" 
+                                placeholder="ID del co-autor">
+                            <button type="button" (click)="agregarCoautorDesdeInput(coautorInput)"
+                                class="btn btn-indigo ms-2">Agregar</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Metadatos -->
+            <div class="card shadow-sm mt-4">
+                <div class="card-header">
+                    <h3 class="h5 text-dark">Metadatos</h3>
+                </div>
+                <div class="card-body">
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <label for="idioma" class="form-label">Idioma *</label>
+                            <select id="idioma" formControlName="idioma" class="form-control">
+                                <option value="es">Español</option>
+                                <option value="en">Inglés</option>
+                                <option value="pt">Portugués</option>
+                                <option value="fr">Francés</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="areaInvestigacion" class="form-label">Área de Investigación *</label>
+                            <input type="text" id="areaInvestigacion" formControlName="areaInvestigacion"
+                                class="form-control" placeholder="Ej: Ciencias de la Computación">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="financiamiento" class="form-label">Financiamiento</label>
+                            <input type="text" id="financiamiento" formControlName="financiamiento"
+                                class="form-control" placeholder="Ej: Proyecto XYZ-2024">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="institucion" class="form-label">Institución *</label>
+                            <input type="text" id="institucion" formControlName="institucion"
+                                class="form-control" placeholder="Ej: Universidad Nacional">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mensajes de Error -->
+            <div *ngIf="error" class="alert alert-danger mt-4">
+                <div class="d-flex">
+                    <i class="fas fa-exclamation-circle me-2"></i>
+                    <div>
+                        <h3 class="h6">Error al crear el artículo</h3>
+                        <div>{{ error }}</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Botones -->
+            <div class="d-flex justify-content-end gap-3">
+                <button type="button" (click)="volver()"
+                    class="btn btn-outline-secondary">Cancelar</button>
+                <button type="submit" [disabled]="articuloForm.invalid || submitting"
+                    class="btn btn-primary">
+                    <span *ngIf="submitting" class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                    <span *ngIf="!submitting">Crear Artículo</span>
+                    <span *ngIf="submitting">Creando...</span>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>

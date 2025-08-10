@@ -1,0 +1,163 @@
+<div class="container py-6">
+    <div class="row mb-4">
+        <div class="col">
+            <h2 class="h3 text-dark">Mis Publicaciones</h2>
+        </div>
+        <div class="col-auto">
+            <button *ngIf="canCreatePublications()" (click)="showCreateModal = true" class="btn btn-primary">
+                <i class="fas fa-plus"></i> Nueva Publicación
+            </button>
+        </div>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5>Filtros</h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">Estado</label>
+                    <select [(ngModel)]="filtroEstado" (change)="aplicarFiltros()" class="form-select">
+                        <option value="">Todos los estados</option>
+                        <option *ngFor="let estado of estadosDisponibles" [value]="estado">
+                            {{ getEstadoLabel(estado) }}
+                        </option>
+                    </select>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">Tipo</label>
+                    <select [(ngModel)]="filtroTipo" (change)="aplicarFiltros()" class="form-select">
+                        <option value="">Todos los tipos</option>
+                        <option value="ARTICULO">Artículo</option>
+                        <option value="LIBRO">Libro</option>
+                    </select>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">Búsqueda</label>
+                    <input type="text" [(ngModel)]="busqueda" (input)="aplicarFiltros()" class="form-control"
+                        placeholder="Buscar por título o resumen...">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading -->
+    <div *ngIf="loading" class="text-center py-5">
+        <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Cargando...</span>
+        </div>
+        <p class="mt-3 text-muted">Cargando publicaciones...</p>
+    </div>
+
+    <!-- Error -->
+    <div *ngIf="error" class="alert alert-danger" role="alert">
+        <i class="fas fa-exclamation-circle"></i> {{ error }}
+        <button type="button" class="btn btn-sm btn-outline-danger ms-2" (click)="cargarPublicaciones()">
+            <i class="fas fa-redo"></i> Reintentar
+        </button>
+    </div>
+
+    <!-- Lista de Publicaciones -->
+    <div *ngIf="!loading && !error">
+        <div *ngIf="publicacionesFiltradas.length === 0" class="text-center py-5">
+            <i class="fas fa-file-alt display-1 text-muted mb-4"></i>
+            <h5>No hay publicaciones</h5>
+            <p class="text-muted">
+                {{ publicaciones.length === 0 ? 'Comienza creando tu primera publicación.' : 'No se encontraron publicaciones con los filtros aplicados.' }}
+            </p>
+            <button *ngIf="canCreatePublications() && publicaciones.length === 0" 
+                    (click)="showCreateModal = true" 
+                    class="btn btn-primary">
+                <i class="fas fa-plus"></i> Crear Primera Publicación
+            </button>
+        </div>
+
+        <div *ngIf="publicacionesFiltradas.length > 0" class="row">
+            <div *ngFor="let publicacion of publicacionesFiltradas" class="col-md-6 col-lg-4 mb-4">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <span [class]="getEstadoClass(publicacion.estado)">
+                                {{ getEstadoLabel(publicacion.estado) }}
+                            </span>
+                            <small class="text-muted">
+                                <i class="fas fa-{{ publicacion.tipo === 'ARTICULO' ? 'file-alt' : 'book' }}"></i>
+                                {{ publicacion.tipo === 'ARTICULO' ? 'Artículo' : 'Libro' }}
+                            </small>
+                        </div>
+                        
+                        <h5 class="card-title">{{ publicacion.titulo }}</h5>
+                        <p class="card-text text-muted">
+                            {{ publicacion.resumen | slice:0:100 }}{{ (publicacion.resumen.length > 100 ? '...' : '') }}
+                        </p>                        
+                        <div class="text-muted small mb-3">
+                            <i class="fas fa-calendar"></i>
+                            {{ formatFecha(publicacion.fechaCreacion) }}
+                        </div>
+                        
+                        <div class="d-flex gap-2">
+                            <button (click)="verDetalles(publicacion)" class="btn btn-outline-primary btn-sm flex-fill">
+                                <i class="fas fa-eye"></i> Ver
+                            </button>
+                            <!-- <button *ngIf="canEditPublication(publicacion)" 
+                                    (click)="editarPublicacion(publicacion)"
+                                    class="btn btn-outline-secondary btn-sm flex-fill">
+                                <i class="fas fa-edit"></i> Editar
+                            </button> -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para crear publicación -->
+    <div *ngIf="showCreateModal" class="modal fade show d-block" tabindex="-1"
+        aria-labelledby="createPublicationModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="createPublicationModalLabel">Nueva Publicación</h5>
+                    <button type="button" class="btn-close" (click)="cancelarCreacion()"
+                        aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Tipo de Publicación</label>
+                        <select [(ngModel)]="tipoPublicacion" class="form-select">
+                            <option value="ARTICULO">Artículo</option>
+                            <option value="LIBRO">Libro</option>
+                        </select>
+                    </div>
+
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle"></i>
+                        <strong>{{ tipoPublicacion === 'ARTICULO' ? 'Artículo' : 'Libro' }}</strong>: 
+                        {{ tipoPublicacion === 'ARTICULO' 
+                           ? 'Crea un artículo académico o de investigación.' 
+                           : 'Crea un libro completo con capítulos y secciones.' }}
+                    </div>
+
+                    <div class="text-center py-4">
+                        <i class="fas fa-{{ tipoPublicacion === 'ARTICULO' ? 'file-alt' : 'book' }} display-1 text-primary mb-3"></i>
+                        <p class="text-muted">
+                            Serás redirigido al formulario de creación de {{ tipoPublicacion === 'ARTICULO' ? 'artículo' : 'libro' }}.
+                        </p>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" (click)="cancelarCreacion()">
+                        <i class="fas fa-times"></i> Cancelar
+                    </button>
+                    <button type="button" class="btn btn-primary" (click)="irACrearPublicacion()">
+                        <i class="fas fa-arrow-right"></i> Continuar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Backdrop para el modal -->
+    <div *ngIf="showCreateModal" class="modal-backdrop fade show" (click)="cancelarCreacion()"></div>
+</div>

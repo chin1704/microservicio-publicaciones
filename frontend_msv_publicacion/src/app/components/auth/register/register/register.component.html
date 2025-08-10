@@ -1,0 +1,114 @@
+<div class="min-vh-100 d-flex align-items-center justify-content-center bg-light py-5">
+    <div class="w-100" style="max-width: 500px;">
+        <div class="text-center mb-4">
+            <h2 class="h3 font-weight-bold text-dark">Crear Cuenta</h2>
+        </div>
+
+        <div *ngIf="success" class="alert alert-success" role="alert">
+            ¡Registro exitoso! Redirigiendo al login...
+        </div>
+
+        <form class="mt-4" [formGroup]="registerForm" (ngSubmit)="onSubmit()">
+            <div class="mb-4">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label for="nombres" class="form-label">Nombres</label>
+                        <input id="nombres" name="nombres" type="text" formControlName="nombres"
+                            class="form-control" placeholder="Nombres"
+                            [ngClass]="{'is-invalid': f['nombres'].invalid && f['nombres'].touched}">
+                        <div *ngIf="f['nombres'].invalid && f['nombres'].touched" class="invalid-feedback">
+                            <div *ngIf="f['nombres'].errors?.['required']">Los nombres son requeridos</div>
+                            <div *ngIf="f['nombres'].errors?.['minlength']">Mínimo 2 caracteres</div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="apellidos" class="form-label">Apellidos</label>
+                        <input id="apellidos" name="apellidos" type="text" formControlName="apellidos"
+                            class="form-control" placeholder="Apellidos"
+                            [ngClass]="{'is-invalid': f['apellidos'].invalid && f['apellidos'].touched}">
+                        <div *ngIf="f['apellidos'].invalid && f['apellidos'].touched" class="invalid-feedback">
+                            <div *ngIf="f['apellidos'].errors?.['required']">Los apellidos son requeridos</div>
+                            <div *ngIf="f['apellidos'].errors?.['minlength']">Mínimo 2 caracteres</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="email" class="form-label">Email</label>
+                    <input id="email" name="email" type="email" formControlName="email"
+                        class="form-control" placeholder="Dirección de email"
+                        [ngClass]="{'is-invalid': f['email'].invalid && f['email'].touched}">
+                    <div *ngIf="f['email'].invalid && f['email'].touched" class="invalid-feedback">
+                        <div *ngIf="f['email'].errors?.['required']">El email es requerido</div>
+                        <div *ngIf="f['email'].errors?.['email']">Email inválido</div>
+                    </div>
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label for="password" class="form-label">Contraseña</label>
+                        <input id="password" name="password" type="password" formControlName="password"
+                            class="form-control" placeholder="Contraseña"
+                            [ngClass]="{'is-invalid': f['password'].invalid && f['password'].touched}">
+                        <div *ngIf="f['password'].invalid && f['password'].touched" class="invalid-feedback">
+                            <div *ngIf="f['password'].errors?.['required']">La contraseña es requerida</div>
+                            <div *ngIf="f['password'].errors?.['minlength']">Mínimo 6 caracteres</div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="confirmPassword" class="form-label">Confirmar Contraseña</label>
+                        <input id="confirmPassword" name="confirmPassword" type="password"
+                            formControlName="confirmPassword" class="form-control" placeholder="Confirmar Contraseña"
+                            [ngClass]="{'is-invalid': f['confirmPassword'].invalid && f['confirmPassword'].touched}">
+                        <div *ngIf="f['confirmPassword'].invalid && f['confirmPassword'].touched"
+                            class="invalid-feedback">
+                            <div *ngIf="f['confirmPassword'].errors?.['required']">Confirme la contraseña</div>
+                            <div *ngIf="f['confirmPassword'].errors?.['mismatch']">Las contraseñas no coinciden</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="afiliacion" class="form-label">Afiliación (Opcional)</label>
+                    <input id="afiliacion" name="afiliacion" type="text" formControlName="afiliacion"
+                        class="form-control" placeholder="Afiliación">
+                </div>
+
+                <div class="mb-3">
+                    <label for="orcid" class="form-label">ORCID (Opcional)</label>
+                    <input id="orcid" name="orcid" type="text" formControlName="orcid"
+                        class="form-control" placeholder="ORCID">
+                </div>
+
+                <div class="mb-3">
+                    <label for="biografia" class="form-label">Biografía (Opcional)</label>
+                    <textarea id="biografia" name="biografia" rows="3" formControlName="biografia"
+                        class="form-control" placeholder="Biografía"></textarea>
+                </div>
+
+                <div class="mb-3">
+                    <label for="fotoUrl" class="form-label">URL de Foto (Opcional)</label>
+                    <input id="fotoUrl" name="fotoUrl" type="url" formControlName="fotoUrl"
+                        class="form-control" placeholder="URL de Foto">
+                </div>
+            </div>
+
+            <div *ngIf="error" class="text-danger text-center mb-3">
+                {{ error }}
+            </div>
+
+            <div class="d-grid">
+                <button type="submit" [disabled]="loading || registerForm.invalid"
+                    class="btn btn-primary {{ loading ? 'disabled' : '' }}">
+                    {{ loading ? 'Registrando...' : 'Crear Cuenta' }}
+                </button>
+            </div>
+
+            <div class="text-center mt-3">
+                <a routerLink="/login" class="text-primary">
+                    ¿Ya tienes cuenta? Inicia sesión
+                </a>
+            </div>
+        </form>
+    </div>
+</div>

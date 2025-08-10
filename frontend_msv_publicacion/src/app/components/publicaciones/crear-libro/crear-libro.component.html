@@ -1,0 +1,307 @@
+<div class="container-xl py-6">
+    <div class="px-4 py-6">
+        <!-- Header -->
+        <div class="mb-8">
+            <nav aria-label="Breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item">
+                        <button (click)="volver()" class="text-muted">
+                            <i class="fas fa-arrow-left me-2"></i>
+                            Publicaciones
+                        </button>
+                    </li>
+                    <li class="breadcrumb-item active" aria-current="page">
+                        <span class="text-muted">Nuevo Libro</span>
+                    </li>
+                </ol>
+            </nav>
+            <h1 class="mt-4 display-5 text-dark">Crear Nuevo Libro</h1>
+            <p class="mt-2 text-muted">Complete la información del libro académico.</p>
+        </div>
+
+        <!-- Formulario -->
+        <form [formGroup]="libroForm" (ngSubmit)="onSubmit()" class="space-y-4">
+            <!-- Información General -->
+            <div class="card shadow-sm">
+                <div class="card-header">
+                    <h3 class="h5 text-dark">Información General</h3>
+                </div>
+                <div class="card-body">
+                    <!-- Título -->
+                    <div class="mb-3">
+                        <label for="titulo" class="form-label">Título del Libro *</label>
+                        <input type="text" id="titulo" formControlName="titulo" class="form-control" placeholder="Ingrese el título del libro">
+                        <div *ngIf="libroForm.get('titulo')?.invalid && libroForm.get('titulo')?.touched" class="text-danger mt-2">
+                            El título es requerido.
+                        </div>
+                    </div>
+
+                    <!-- Resumen -->
+                    <div class="mb-3">
+                        <label for="resumen" class="form-label">Resumen / Descripción *</label>
+                        <textarea id="resumen" formControlName="resumen" rows="6" class="form-control" placeholder="Escriba una descripción del contenido del libro..."></textarea>
+                        <div *ngIf="libroForm.get('resumen')?.invalid && libroForm.get('resumen')?.touched" class="text-danger mt-2">
+                            La descripción es requerida.
+                        </div>
+                    </div>
+
+                    <!-- Palabras Clave -->
+                    <div class="mb-3">
+                        <label class="form-label">Palabras Clave / Temas</label>
+                        <div class="mb-2">
+                            <div class="d-flex flex-wrap gap-2">
+                                <span *ngFor="let palabra of palabrasClave; let i = index" class="badge bg-indigo text-white">
+                                    {{ palabra }}
+                                    <button type="button" (click)="eliminarPalabra(i)" class="btn-close btn-sm ms-1" aria-label="Eliminar palabra clave"></button>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="d-flex">
+                            <input type="text" #palabraInput (keyup.enter)="agregarPalabraDesdeInput(palabraInput)" class="form-control flex-1" placeholder="Escriba una palabra clave y presione Enter">
+                            <button type="button" (click)="agregarPalabraDesdeInput(palabraInput)" class="btn btn-indigo ms-2">Agregar</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Información Editorial -->
+            <div class="card shadow-sm mt-4">
+                <div class="card-header">
+                    <h3 class="h5 text-dark">Información Editorial</h3>
+                </div>
+                <div class="card-body">
+                    <div class="row g-4">
+                        <!-- Editorial -->
+                        <div class="col-md-6">
+                            <label for="editorial" class="form-label">Editorial *</label>
+                            <input type="text" id="editorial" formControlName="editorial" class="form-control" placeholder="Nombre de la editorial">
+                            <div *ngIf="libroForm.get('editorial')?.invalid && libroForm.get('editorial')?.touched" class="text-danger mt-2">
+                                El nombre de la editorial es requerido.
+                            </div>
+                        </div>
+
+                        <!-- ISBN -->
+                        <div class="col-md-6">
+                            <label for="isbn" class="form-label">ISBN *</label>
+                            <input type="text" id="isbn" formControlName="isbn" class="form-control" placeholder="978-0-123456-78-9">
+                            <div *ngIf="libroForm.get('isbn')?.invalid && libroForm.get('isbn')?.touched" class="text-danger mt-2">
+                                El ISBN es requerido.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row g-4">
+                        <!-- Número de Páginas -->
+                        <div class="col-md-6">
+                            <label for="numeroPaginas" class="form-label">Número de Páginas *</label>
+                            <input type="number" id="numeroPaginas" formControlName="numeroPaginas" min="1" class="form-control" placeholder="0">
+                            <div *ngIf="libroForm.get('numeroPaginas')?.invalid && libroForm.get('numeroPaginas')?.touched" class="text-danger mt-2">
+                                El número de páginas es requerido y debe ser mayor a 0.
+                            </div>
+                        </div>
+
+                        <!-- Edición -->
+                        <div class="col-md-6">
+                            <label for="edicion" class="form-label">Edición *</label>
+                            <input type="text" id="edicion" formControlName="edicion" class="form-control" placeholder="Primera Edición">
+                            <div *ngIf="libroForm.get('edicion')?.invalid && libroForm.get('edicion')?.touched" class="text-danger mt-2">
+                                La edición es requerida.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Co-autores -->
+            <div class="card shadow-sm mt-4">
+                <div class="card-header">
+                    <h3 class="h5 text-dark">Co-autores</h3>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <div class="mb-2">
+                            <div *ngFor="let coautor of coAutoresIds; let i = index" class="d-flex align-items-center mb-2">
+                                <span class="flex-1">{{ coautor }}</span>
+                                <button type="button" (click)="eliminarCoautor(i)"
+                                    class="btn btn-sm btn-outline-danger ms-2">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="d-flex">
+                            <input type="text" #coautorInput class="form-control flex-1" 
+                                placeholder="ID del co-autor">
+                            <button type="button" (click)="agregarCoautorDesdeInput(coautorInput)"
+                                class="btn btn-indigo ms-2">Agregar</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Metadatos -->
+            <div class="card shadow-sm mt-4">
+                <div class="card-header">
+                    <h3 class="h5 text-dark">Metadatos</h3>
+                </div>
+                <div class="card-body">
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <label for="idioma" class="form-label">Idioma *</label>
+                            <select id="idioma" formControlName="idioma" class="form-control">
+                                <option value="es">Español</option>
+                                <option value="en">Inglés</option>
+                                <option value="pt">Portugués</option>
+                                <option value="fr">Francés</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="areaInvestigacion" class="form-label">Área de Investigación *</label>
+                            <input type="text" id="areaInvestigacion" formControlName="areaInvestigacion"
+                                class="form-control" placeholder="Ej: Inteligencia Artificial">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="fechaPublicacion" class="form-label">Fecha de Publicación</label>
+                            <input type="date" id="fechaPublicacion" formControlName="fechaPublicacion"
+                                class="form-control">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="formato" class="form-label">Formato</label>
+                            <select id="formato" formControlName="formato" class="form-control">
+                                <option value="">Seleccionar formato</option>
+                                <option value="Tapa dura">Tapa dura</option>
+                                <option value="Tapa blanda">Tapa blanda</option>
+                                <option value="Digital">Digital</option>
+                                <option value="Híbrido">Híbrido</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="precio" class="form-label">Precio</label>
+                            <input type="number" id="precio" formControlName="precio" step="0.01" min="0"
+                                class="form-control" placeholder="0.00">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="categoria" class="form-label">Categoría</label>
+                            <input type="text" id="categoria" formControlName="categoria"
+                                class="form-control" placeholder="Ej: Ciencias de la Computación">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Capítulos -->
+            <div class="card shadow-sm mt-4">
+                <div class="card-header">
+                    <h3 class="h5 text-dark">Capítulos</h3>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <button type="button" (click)="agregarCapitulo()" class="btn btn-outline-primary">
+                            <i class="fas fa-plus me-1"></i>Agregar Capítulo
+                        </button>
+                    </div>
+                    
+                    <div *ngFor="let capitulo of capitulos; let i = index" class="border rounded p-3 mb-3">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <h6 class="mb-0">Capítulo {{ i + 1 }}</h6>
+                            <button type="button" (click)="eliminarCapitulo(i)" class="btn btn-sm btn-outline-danger">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                        
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <label class="form-label">Título del Capítulo *</label>
+                                <input type="text" [(ngModel)]="capitulo.titulo" [ngModelOptions]="{standalone: true}" 
+                                    class="form-control" placeholder="Título del capítulo">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Página Inicio *</label>
+                                <input type="number" [(ngModel)]="capitulo.pagina_inicio" [ngModelOptions]="{standalone: true}" 
+                                    min="1" class="form-control" placeholder="1">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Página Fin *</label>
+                                <input type="number" [(ngModel)]="capitulo.pagina_fin" [ngModelOptions]="{standalone: true}" 
+                                    min="1" class="form-control" placeholder="25">
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Resumen del Capítulo</label>
+                                <textarea [(ngModel)]="capitulo.resumen" [ngModelOptions]="{standalone: true}" 
+                                    rows="2" class="form-control" placeholder="Breve descripción del contenido del capítulo"></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Vista Previa -->
+            <div class="card shadow-sm mt-4">
+                <div class="card-header">
+                    <h3 class="h5 text-dark">Vista Previa</h3>
+                </div>
+                <div class="card-body">
+                    <div class="bg-light rounded p-4">
+                        <div class="d-flex">
+                            <div class="flex-shrink-0">
+                                <div class="w-16 h-20 bg-indigo-100 rounded-md d-flex justify-content-center align-items-center">
+                                    <i class="fas fa-book text-indigo-600 text-2xl"></i>
+                                </div>
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <h4 class="h5 text-dark mb-2">{{ libroForm.get('titulo')?.value || 'Título del libro' }}</h4>
+                                <p class="text-muted mb-2">{{ libroForm.get('resumen')?.value || 'Descripción del libro aparecerá aquí...' }}</p>
+                                <div class="d-flex flex-wrap gap-4 text-muted">
+                                    <span *ngIf="libroForm.get('editorial')?.value">
+                                        <i class="fas fa-building me-1"></i>
+                                        {{ libroForm.get('editorial')?.value }}
+                                    </span>
+                                    <span *ngIf="libroForm.get('isbn')?.value">
+                                        <i class="fas fa-barcode me-1"></i>
+                                        {{ libroForm.get('isbn')?.value }}
+                                    </span>
+                                    <span *ngIf="libroForm.get('numeroPaginas')?.value">
+                                        <i class="fas fa-file-alt me-1"></i>
+                                        {{ libroForm.get('numeroPaginas')?.value }} páginas
+                                    </span>
+                                    <span *ngIf="libroForm.get('edicion')?.value">
+                                        <i class="fas fa-hashtag me-1"></i>
+                                        {{ libroForm.get('edicion')?.value }}
+                                    </span>
+                                </div>
+                                <div *ngIf="palabrasClave.length > 0" class="mt-2 d-flex flex-wrap gap-1">
+                                    <span *ngFor="let palabra of palabrasClave" class="badge bg-primary text-white">
+                                        {{ palabra }}
+                                    </span>
+                                </div>
+                                <div *ngIf="capitulos.length > 0" class="mt-2">
+                                    <small class="text-muted">{{ capitulos.length }} capítulo(s)</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mensajes de Error -->
+            <div *ngIf="error" class="alert alert-danger mt-4">
+                <div class="d-flex">
+                    <i class="fas fa-exclamation-circle me-2"></i>
+                    <div>
+                        <h3 class="h6">Error al crear el libro</h3>
+                        <div>{{ error }}</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Botones -->
+            <div class="d-flex justify-content-end gap-3">
+                <button type="button" (click)="volver()" class="btn btn-outline-secondary">Cancelar</button>
+                <button type="submit" [disabled]="libroForm.invalid || submitting" class="btn btn-primary">
+                    <span *ngIf="submitting" class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                    <span *ngIf="!submitting">Crear Libro</span>
+                    <span *ngIf="submitting">Creando...</span>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>

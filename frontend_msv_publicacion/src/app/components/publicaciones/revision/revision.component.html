@@ -1,0 +1,171 @@
+<div class="container py-6">
+    <div class="row mb-4">
+        <div class="col">
+            <h2 class="h3 text-dark">Gestión de Revisiones</h2>
+        </div>
+        <div class="col-auto">
+            <button (click)="volver()" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left mr-2"></i> Publicaciones
+            </button>
+        </div>
+    </div>
+
+    <!-- Loading -->
+    <div *ngIf="loading" class="text-center py-8">
+        <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Cargando...</span>
+        </div>
+    </div>
+
+    <!-- Error -->
+    <div *ngIf="error" class="alert alert-danger" role="alert">
+        <i class="fas fa-exclamation-circle"></i> {{ error }}
+    </div>
+
+    <div *ngIf="!loading && !error" class="space-y-8">
+        <!-- Información de la Publicación -->
+        <div class="card shadow-sm">
+            <div class="card-header">
+                <h3 class="h5 mb-0">Información de la Publicación</h3>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-lg-8">
+                        <h4 class="h6 text-dark">{{ publicacion?.titulo }}</h4>
+                        <p class="text-muted">{{ publicacion?.resumen }}</p>
+                        <div class="d-flex text-muted small">
+                            <span><i class="fas fa-user mr-1"></i>{{ publicacion?.autor?.nombres }} {{ publicacion?.autor?.apellidos }}</span>
+                            <span class="ms-4"><i class="fas fa-calendar mr-1"></i>{{ formatFecha(publicacion?.fechaCreacion) }}</span>
+                            <span class="ms-4"><i class="fas fa-code-branch mr-1"></i>v{{ publicacion?.version }}</span>
+                        </div>
+                    </div>
+                    <div class="col-lg-4">
+                        <div class="bg-light rounded p-3">
+                            <div class="d-flex justify-content-between mb-2">
+                                <span class="text-muted">Estado</span>
+                                <span class="badge text-bg-{{ getEstadoColor(publicacion?.estado!) }}">
+                                    <i class="{{ getEstadoIcon(publicacion?.estado!) }} me-2"></i>
+                                    {{ getEstadoLabel(publicacion?.estado!) }}
+                                </span>
+                            </div>
+                            <div class="d-flex justify-content-between">
+                                <span class="text-muted">Tipo</span>
+                                <span>{{ publicacion?.tipo === 'ARTICULO' ? 'Artículo' : 'Libro' }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Crear Nueva Revisión -->
+        <div *ngIf="canCreateRevision()" class="card shadow-sm">
+            <div class="card-header">
+                <h3 class="h5 mb-0">Asignar Nuevo Revisor</h3>
+            </div>
+            <div class="card-body">
+                <form [formGroup]="nuevaRevisionForm" (ngSubmit)="crearRevision()" class="space-y-4">
+                    <div class="mb-3">
+                        <label for="revisor" class="form-label">Seleccionar Revisor</label>
+                        <select id="revisor" formControlName="revisorId" class="form-select">
+                            <option value="">Seleccione un revisor...</option>
+                            <option *ngFor="let revisor of revisoresDisponibles" [value]="revisor.id">
+                                {{ revisor.nombres }} {{ revisor.apellidos }} - {{ revisor.afiliacion }}
+                            </option>
+                        </select>
+                        <div *ngIf="nuevaRevisionForm.get('revisorId')?.invalid && nuevaRevisionForm.get('revisorId')?.touched"
+                             class="text-danger mt-2">
+                            Debe seleccionar un revisor.
+                        </div>
+                    </div>
+                    <div class="d-flex justify-content-end">
+                        <button type="submit" [disabled]="nuevaRevisionForm.invalid || creandoRevision" class="btn btn-primary">
+                            <span *ngIf="creandoRevision" class="d-flex align-items-center">
+                                <i class="fas fa-spinner fa-spin me-2"></i> Asignando...
+                            </span>
+                            <span *ngIf="!creandoRevision">Asignar Revisor</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Lista de Revisiones -->
+        <div class="card shadow-sm">
+            <div class="card-header">
+                <h3 class="h5 mb-0">Revisiones Asignadas</h3>
+            </div>
+            <div class="card-body">
+                <div *ngIf="revisiones.length === 0" class="text-center py-12">
+                    <i class="fas fa-search-plus mx-auto h-12 w-12 text-gray-400 mb-4"></i>
+                    <h3 class="h6 text-dark">No hay revisiones</h3>
+                    <p class="text-muted">Esta publicación aún no tiene revisores asignados.</p>
+                </div>
+
+                <div *ngIf="revisiones.length > 0" class="space-y-6">
+                    <div *ngFor="let revision of revisiones" class="border rounded-lg p-4">
+                        <div class="d-flex justify-content-between mb-4">
+                            <div class="d-flex">
+                                <div class="me-4">
+                                    <img *ngIf="revision.revisor.fotoUrl" [src]="revision.revisor.fotoUrl" alt="{{ revision.revisor.nombres }} {{ revision.revisor.apellidos }}"
+                                         class="rounded-circle" style="width: 50px; height: 50px; object-fit: cover;">
+                                    <div *ngIf="!revision.revisor.fotoUrl" class="d-flex align-items-center justify-content-center rounded-circle bg-indigo-500 text-white" style="width: 50px; height: 50px;">
+                                        <span>{{ revision.revisor.nombres.charAt(0) }}{{ revision.revisor.apellidos.charAt(0) }}</span>
+                                    </div>
+                                </div>
+                                <div>
+                                    <h5 class="h6 text-dark">{{ revision.revisor.nombres }} {{ revision.revisor.apellidos }}</h5>
+                                    <p class="text-muted">{{ revision.revisor.afiliacion }}</p>
+                                    <p class="text-muted small">
+                                        Asignado: {{ formatFecha(revision.fechaAsignacion) }}
+                                        <span *ngIf="revision.fechaCompletado"> | Completado: {{ formatFecha(revision.fechaCompletado) }}</span>
+                                    </p>
+                                </div>
+                            </div>
+                            <span class="badge text-bg-{{ getEstadoRevisionColor(revision.estado) }}">
+                                <i class="{{ getEstadoRevisionIcon(revision.estado) }} me-2"></i>
+                                {{ getEstadoRevisionLabel(revision.estado) }}
+                            </span>
+                        </div>
+
+                        <!-- Comentarios -->
+                        <div *ngIf="revision.comentarios" class="mb-4">
+                            <h6 class="text-muted mb-2">Comentarios de la Revisión:</h6>
+                            <div class="bg-light p-3 rounded">
+                                <p class="text-muted">{{ revision.comentarios }}</p>
+                            </div>
+                        </div>
+
+                        <!-- Formulario para actualizar revisión -->
+                        <div *ngIf="canUpdateRevision(revision)" class="border-top pt-4">
+                            <form [formGroup]="getRevisionForm(revision.id!)" (ngSubmit)="actualizarRevision(revision)">
+                                <div class="mb-3">
+                                    <label class="form-label">Comentarios de Revisión</label>
+                                    <textarea formControlName="comentarios" rows="4" class="form-control" placeholder="Ingrese sus comentarios sobre esta publicación..."></textarea>
+                                </div>
+                                <div class="d-flex justify-content-between">
+                                    <div>
+                                        <label class="form-label">Estado de la Revisión</label>
+                                        <select formControlName="estado" class="form-select">
+                                            <option value="PENDIENTE">Pendiente</option>
+                                            <option value="EN_PROCESO">En Proceso</option>
+                                            <option value="COMPLETADA">Completada</option>
+                                            <option value="RECHAZADA">Rechazada</option>
+                                        </select>
+                                    </div>
+                                    <button type="submit" [disabled]="getRevisionForm(revision.id!).invalid || actualizandoRevision === revision.id"
+                                            class="btn btn-success">
+                                        <span *ngIf="actualizandoRevision === revision.id" class="d-flex align-items-center">
+                                            <i class="fas fa-spinner fa-spin me-2"></i> Guardando...
+                                        </span>
+                                        <span *ngIf="actualizandoRevision !== revision.id">Actualizar Revisión</span>
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

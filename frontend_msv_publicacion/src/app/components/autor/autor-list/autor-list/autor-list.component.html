@@ -1,0 +1,130 @@
+<div class="container py-5">
+    <div class="bg-white rounded shadow-sm">
+        <!-- Header -->
+        <div class="d-flex justify-content-between align-items-center p-4 border-bottom">
+            <h1 class="h4 text-dark">Gestión de Autores</h1>
+            <button *ngIf="canCreateAutor()" (click)="openCreateModal()"
+                class="btn btn-indigo-600 text-white px-4 py-2 rounded-md text-sm font-medium">
+                <i class="fas fa-plus me-2"></i>
+                Crear Autor
+            </button>
+        </div>
+
+        <!-- Search Bar -->
+        <div class="p-4 border-bottom">
+            <div class="max-w-md">
+                <input type="text" [(ngModel)]="searchTerm" (keyup)="filterAutores()"
+                    placeholder="Buscar por nombre, apellido, email o afiliación..."
+                    class="form-control">
+            </div>
+        </div>
+
+        <!-- Loading -->
+        <div *ngIf="loading" class="d-flex justify-content-center align-items-center py-5">
+            <div class="spinner-border text-indigo-600" role="status"></div>
+        </div>
+
+        <!-- Error -->
+        <div *ngIf="error && !loading" class="p-4">
+            <div class="alert alert-danger d-flex align-items-center">
+                {{ error }}
+                <button (click)="loadAutores()" class="btn btn-link ms-3">
+                    Reintentar
+                </button>
+            </div>
+        </div>
+
+        <!-- Authors Table -->
+        <div *ngIf="!loading && !error" class="table-responsive">
+            <table class="table table-striped table-bordered">
+                <thead class="table-light">
+                    <tr>
+                        <th class="text-start text-xs font-weight-bold">Autor</th>
+                        <th class="text-start text-xs font-weight-bold">Email</th>
+                        <th class="text-start text-xs font-weight-bold">Afiliación</th>
+                        <th class="text-start text-xs font-weight-bold">Roles</th>
+                        <th class="text-start text-xs font-weight-bold">Estado</th>
+                        <th class="text-end text-xs font-weight-bold">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let autor of filteredAutores" class="align-middle">
+                        <td class="py-3">
+                            <div class="d-flex align-items-center">
+                                <div class="me-3">
+                                    <img *ngIf="autor.fotoUrl" [src]="autor.fotoUrl"
+                                        [alt]="autor.nombres + ' ' + autor.apellidos"
+                                        class="rounded-circle" style="width: 40px; height: 40px; object-fit: cover;">
+                                    <div *ngIf="!autor.fotoUrl"
+                                        class="d-flex justify-content-center align-items-center bg-indigo-500 rounded-circle"
+                                        style="width: 40px; height: 40px;">
+                                        <span class="text-white">
+                                            {{ autor.nombres.charAt(0) }}{{ autor.apellidos.charAt(0) }}
+                                        </span>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="text-sm font-weight-bold">{{ autor.nombres }} {{ autor.apellidos }}</div>
+                                    <div *ngIf="autor.orcid" class="text-muted small">
+                                        ORCID: {{ autor.orcid }}
+                                    </div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="text-muted small">
+                            {{ autor.email }}
+                        </td>
+                        <td class="text-muted small">
+                            {{ autor.afiliacion || '-' }}
+                        </td>
+                        <td>
+                            <div class="d-flex flex-wrap gap-1">
+                                <span *ngFor="let role of autor.roles"
+                                    class="badge rounded-pill text-xs"
+                                    [ngClass]="{
+                                        'bg-danger text-light': role === 'ADMIN',
+                                        'bg-primary text-light': role === 'EDITOR',
+                                        'bg-success text-light': role === 'REVISOR',
+                                        'bg-secondary text-light': role === 'AUTOR'
+                                    }">
+                                    {{ role }}
+                                </span>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="badge rounded-pill text-xs"
+                                [ngClass]="{
+                                    'bg-success text-light': autor.activo,
+                                    'bg-danger text-light': !autor.activo
+                                }">
+                                {{ autor.activo ? 'Activo' : 'Inactivo' }}
+                            </span>
+                        </td>
+                        <td class="text-end">
+                            <div class="d-flex justify-content-end gap-2">
+                                <button *ngIf="canToggleStatus()" (click)="toggleStatus(autor)"
+                                    [class]="autor.activo ? 'text-warning' : 'text-success'"
+                                    [title]="autor.activo ? 'Desactivar' : 'Activar'">
+                                    <i [class]="autor.activo ? 'fas fa-pause' : 'fas fa-play'"></i>
+                                </button>
+                                <button *ngIf="canDeleteAutor()" (click)="deleteAutor(autor)"
+                                    class="text-danger" title="Eliminar">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <!-- Empty State -->
+            <div *ngIf="filteredAutores.length === 0" class="text-center py-5">
+                <i class="fas fa-users text-muted mb-3" style="font-size: 3rem;"></i>
+                <h5 class="text-muted">No hay autores</h5>
+                <p class="text-muted">
+                    {{ searchTerm ? 'No se encontraron autores con ese criterio de búsqueda' : 'No hay autores registrados' }}
+                </p>
+            </div>
+        </div>
+    </div>
+</div>

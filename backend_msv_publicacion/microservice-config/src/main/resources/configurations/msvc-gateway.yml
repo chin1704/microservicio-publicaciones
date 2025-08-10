@@ -1,0 +1,107 @@
+spring:
+  application:
+    name: msvc-gateway
+  config:
+    import: 'optional:configserver:http://localhost:8888'
+
+server:
+  port: 8080
+
+spring:
+  cloud:
+    gateway:
+      routes:
+        - id: auth-service
+          uri: lb://msvc-auth
+          predicates:
+            - Path=/api/auth/**,/api/autor/**,/api/roles/**
+          filters:
+            - name: CircuitBreaker
+              args:
+                name: auth-service-cb
+                fallbackUri: forward:/fallback/auth
+
+        - id: publicaciones-service
+          uri: lb://msvc-publicaciones
+          predicates:
+            - Path=/api/publicaciones/**,/api/revisiones/**
+          filters:
+            - name: CircuitBreaker
+              args:
+                name: publicaciones-service-cb
+                fallbackUri: forward:/fallback/publicaciones
+            - name: Retry
+              args:
+                retries: 3
+                statuses: BAD_GATEWAY,SERVICE_UNAVAILABLE
+                methods: GET,POST,PUT
+                backoff:
+                  firstBackoff: 10ms
+                  maxBackoff: 50ms
+                  factor: 2
+
+      httpclient:
+        connect-timeout: 3000
+        response-timeout: 5s
+        pool:
+          max-connections: 100
+          max-idle-time: 15s
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+  instance:
+    prefer-ip-address: true
+    hostname: localhost
+
+security:
+  jwt:
+    secret-key: mySecretKeyThatIsLongEnoughForHS256AlgorithmWithAtLeast32Characters
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      auth-service-cb:
+        register-health-indicator: true
+        failure-rate-threshold: 50
+        minimum-number-of-calls: 5
+        automatic-transition-from-open-to-half-open-enabled: true
+        wait-duration-in-open-state: 10s
+        permitted-number-of-calls-in-half-open-state: 3
+        sliding-window-size: 10
+        sliding-window-type: count_based
+
+      publicaciones-service-cb:
+        register-health-indicator: true
+        failure-rate-threshold: 60
+        minimum-number-of-calls: 5
+        automatic-transition-from-open-to-half-open-enabled: true
+        wait-duration-in-open-state: 15s
+        permitted-number-of-calls-in-half-open-state: 3
+        sliding-window-size: 10
+        sliding-window-type: count_based
+
+  retry:
+    instances:
+      publicaciones-service:
+        max-attempts: 3
+        wait-duration: 1s
+        enable-exponential-backoff: true
+        exponential-backoff-multiplier: 2
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,gateway
+  endpoint:
+    health:
+      show-details: always
+    gateway:
+      enabled: true
+
+logging:
+  level:
+    com.microservice.gateway: DEBUG
+    org.springframework.cloud.gateway: DEBUG

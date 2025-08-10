@@ -1,0 +1,301 @@
+<div class="container py-6">
+    <!-- Loading -->
+    <div *ngIf="loading" class="text-center py-5">
+        <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Cargando...</span>
+        </div>
+        <p class="mt-3 text-muted">Cargando publicación...</p>
+    </div>
+
+    <!-- Error -->
+    <div *ngIf="error" class="alert alert-danger" role="alert">
+        <i class="fas fa-exclamation-circle"></i> {{ error }}
+        <div class="mt-3">
+            <button type="button" class="btn btn-outline-danger me-2" (click)="cargarPublicacion()">
+                <i class="fas fa-redo"></i> Reintentar
+            </button>
+            <button type="button" class="btn btn-secondary" (click)="volver()">
+                <i class="fas fa-arrow-left"></i> Volver
+            </button>
+        </div>
+    </div>
+
+    <!-- Detalle de Publicación -->
+    <div *ngIf="!loading && !error && publicacion" class="row">
+        <!-- Header con navegación -->
+        <div class="col-12 mb-4">
+            <button (click)="volver()" class="btn btn-outline-secondary mb-3">
+                <i class="fas fa-arrow-left"></i> Volver a Mis Publicaciones
+            </button>
+            
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="d-flex align-items-center gap-3 mb-2">
+                        <span [class]="getEstadoClass(publicacion.estado)">
+                            {{ getEstadoLabel(publicacion.estado) }}
+                        </span>
+                        <span class="badge bg-light text-dark">
+                            <i class="fas fa-{{ publicacion.tipo === 'ARTICULO' ? 'file-alt' : 'book' }}"></i>
+                            {{ publicacion.tipo === 'ARTICULO' ? 'Artículo' : 'Libro' }}
+                        </span>
+                    </div>
+                    <h1 class="h2">{{ publicacion.titulo }}</h1>
+                </div>
+            </div>
+        </div>
+
+        <!-- Información General -->
+        <div class="col-lg-8">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5><i class="fas fa-info-circle"></i> Información General</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-12 mb-3">
+                            <label class="fw-bold">Resumen:</label>
+                            <p class="mt-2">{{ publicacion.resumen }}</p>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3" *ngIf="publicacion.autorPrincipalId">
+                            <label class="fw-bold">ID Autor Principal:</label>
+                            <p class="mb-1">{{ publicacion.autorPrincipalId }}</p>
+                            <!-- Nota: Necesitarías obtener los datos del autor por separado -->
+                        </div>
+
+                        <div class="col-md-6 mb-3" *ngIf="publicacion.coAutoresIds && publicacion.coAutoresIds.length > 0">
+                            <label class="fw-bold">Co-autores:</label>
+                            <div class="small">
+                                <div *ngFor="let coAutorId of publicacion.coAutoresIds">
+                                    ID: {{ coAutorId }}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label class="fw-bold">Fechas:</label>
+                            <div class="small">
+                                <div><strong>Creación:</strong> {{ formatFecha(publicacion.fechaCreacion) }}</div>
+                                <div><strong>Actualización:</strong> {{ formatFecha(publicacion.fechaActualizacion) }}</div>
+                                <div *ngIf="getMetadato('fecha_publicacion')">
+                                    <strong>Publicación:</strong> {{ formatFecha(getMetadato('fecha_publicacion')!) }}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-12 mb-3" *ngIf="publicacion.palabrasClave && publicacion.palabrasClave.length > 0">
+                            <label class="fw-bold">Palabras Clave:</label>
+                            <div class="mt-2">
+                                <span *ngFor="let palabra of publicacion.palabrasClave" 
+                                      class="badge bg-primary me-1 mb-1">
+                                    {{ palabra }}
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6 mb-3" *ngIf="getMetadato('idioma')">
+                            <label class="fw-bold">Idioma:</label>
+                            <p>{{ getIdiomaLabel(getMetadato('idioma')!) }}</p>
+                        </div>
+
+                        <div class="col-md-6 mb-3" *ngIf="getMetadato('institucion')">
+                            <label class="fw-bold">Institución:</label>
+                            <p>{{ getMetadato('institucion') }}</p>
+                        </div>
+
+                        <div class="col-md-6 mb-3" *ngIf="getMetadato('area_investigacion')">
+                            <label class="fw-bold">Área de Investigación:</label>
+                            <p>{{ getMetadato('area_investigacion') }}</p>
+                        </div>
+
+                        <div class="col-md-6 mb-3" *ngIf="getMetadato('financiamiento')">
+                            <label class="fw-bold">Financiamiento:</label>
+                            <p>{{ getMetadato('financiamiento') }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Información Específica del Artículo -->
+            <div *ngIf="isArticulo()" class="card mb-4">
+                <div class="card-header">
+                    <h5><i class="fas fa-file-alt"></i> Información del Artículo</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3" *ngIf="publicacion.revistaObjetivo">
+                            <label class="fw-bold">Revista Objetivo:</label>
+                            <p>{{ publicacion.revistaObjetivo }}</p>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3" *ngIf="publicacion.seccion">
+                            <label class="fw-bold">Sección:</label>
+                            <p>{{ publicacion.seccion }}</p>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3" *ngIf="publicacion.figuras">
+                            <label class="fw-bold">Número de Figuras:</label>
+                            <p>{{ publicacion.figuras }}</p>
+                        </div>
+
+                        <div class="col-md-12 mb-3" *ngIf="publicacion.referenciasBibliograficas && publicacion.referenciasBibliograficas.length > 0">
+                            <label class="fw-bold">Referencias Bibliográficas:</label>
+                            <ul class="mt-2">
+                                <li *ngFor="let referencia of publicacion.referenciasBibliograficas">
+                                    {{ referencia }}
+                                </li>
+                            </ul>
+                        </div>
+
+                        <div class="col-md-12 mb-3" *ngIf="publicacion.tablaFigurasMetadata">
+                            <label class="fw-bold">Figuras y Tablas:</label>
+                            <div class="mt-2">
+                                <div *ngFor="let item of getObjectKeys(publicacion.tablaFigurasMetadata)" class="mb-2">
+                                    <div class="card">
+                                        <div class="card-body p-3">
+                                            <h6 class="card-title">{{ publicacion.tablaFigurasMetadata[item].titulo }}</h6>
+                                            <p class="card-text small">{{ publicacion.tablaFigurasMetadata[item].descripcion }}</p>
+                                            <small class="text-muted">Tipo: {{ publicacion.tablaFigurasMetadata[item].tipo }}</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Información Específica del Libro -->
+            <div *ngIf="isLibro()" class="card mb-4">
+                <div class="card-header">
+                    <h5><i class="fas fa-book"></i> Información del Libro</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3" *ngIf="getMetadato('editorial')">
+                            <label class="fw-bold">Editorial:</label>
+                            <p>{{ getMetadato('editorial') }}</p>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3" *ngIf="publicacion.isbn">
+                            <label class="fw-bold">ISBN:</label>
+                            <p>{{ publicacion.isbn }}</p>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3" *ngIf="publicacion.numeroPaginas">
+                            <label class="fw-bold">Número de Páginas:</label>
+                            <p>{{ publicacion.numeroPaginas }}</p>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3" *ngIf="publicacion.edicion">
+                            <label class="fw-bold">Edición:</label>
+                            <p>{{ publicacion.edicion }}</p>
+                        </div>
+
+                        <div class="col-md-6 mb-3" *ngIf="getMetadato('precio')">
+                            <label class="fw-bold">Precio:</label>
+                            <p>${{ getMetadato('precio') }}</p>
+                        </div>
+
+                        <div class="col-md-6 mb-3" *ngIf="getMetadato('formato')">
+                            <label class="fw-bold">Formato:</label>
+                            <p>{{ getMetadato('formato') }}</p>
+                        </div>
+
+                        <div class="col-md-6 mb-3" *ngIf="getMetadato('categoria')">
+                            <label class="fw-bold">Categoría:</label>
+                            <p>{{ getMetadato('categoria') }}</p>
+                        </div>
+
+                        <div class="col-md-12 mb-3" *ngIf="publicacion.capitulos && publicacion.capitulos.length > 0">
+                            <label class="fw-bold">Capítulos:</label>
+                            <div class="mt-2">
+                                <div *ngFor="let capitulo of publicacion.capitulos" class="mb-3">
+                                    <div class="card">
+                                        <div class="card-body p-3">
+                                            <div class="d-flex justify-content-between align-items-start">
+                                                <div>
+                                                    <h6 class="card-title">{{ capitulo.numero }}. {{ capitulo.titulo }}</h6>
+                                                    <p class="card-text small">{{ capitulo.resumen }}</p>
+                                                </div>
+                                                <small class="text-muted">
+                                                    Págs. {{ capitulo.pagina_inicio }} - {{ capitulo.pagina_fin }}
+                                                </small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar con información adicional -->
+        <div class="col-lg-4">
+            <!-- Información del Estado -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h6><i class="fas fa-chart-line"></i> Estado de la Publicación</h6>
+                </div>
+                <div class="card-body">
+                    <div class="text-center mb-3">
+                        <div [class]="getEstadoClass(publicacion.estado) + ' fs-6'">
+                            {{ getEstadoLabel(publicacion.estado) }}
+                        </div>
+                    </div>
+                    
+                    <div class="small text-muted">
+                        <div class="mb-2">
+                            <strong>Versión:</strong> {{ publicacion.versionActual }}
+                        </div>
+                        <div class="mb-2">
+                            <strong>Tipo:</strong> {{ publicacion.tipo === 'ARTICULO' ? 'Artículo' : 'Libro' }}
+                        </div>
+                        <div>
+                            <strong>Última actualización:</strong><br>
+                            {{ formatFecha(publicacion.fechaActualizacion || publicacion.fechaCreacion) }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Información del Autor -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h6><i class="fas fa-user"></i> Autor Principal</h6>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="avatar-placeholder me-3">
+                            <i class="fas fa-user-circle fa-2x text-muted"></i>
+                        </div>
+                        <div>
+                            <div class="fw-bold">ID: {{ publicacion.autorPrincipalId }}</div>
+                            <small class="text-muted">Autor Principal</small>
+                        </div>
+                    </div>
+                    
+                    <div class="small" *ngIf="publicacion.coAutoresIds && publicacion.coAutoresIds.length > 0">
+                        <strong>Co-autores:</strong>
+                        <div *ngFor="let coAutorId of publicacion.coAutoresIds" class="mb-1">
+                            <i class="fas fa-user"></i> ID: {{ coAutorId }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Navegación -->
+            <div class="card">
+                <div class="card-body">
+                    <div class="d-grid">
+                        <button class="btn btn-outline-secondary" (click)="volver()">
+                            <i class="fas fa-arrow-left"></i> Volver al Listado
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
